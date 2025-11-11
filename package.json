@@ -1,0 +1,59 @@
+{
+  "name": "mastercook-academy",
+  "version": "1.0.0",
+  "description": "Plataforma de gestión de talleres de cocina - Arquitectura de Microservicios",
+  "main": "index.js",
+  "scripts": {
+    "install:all": "npm run install:gateway && npm run install:services && npm run install:frontend",
+    "install:gateway": "cd api-gateway && npm install",
+    "install:services": "cd services/users-service && npm install && cd ../workshops-service && npm install && cd ../reservations-service && npm install && cd ../payments-service && npm install",
+    "install:frontend": "cd frontend && npm install",
+    "dev": "concurrently \"npm run dev:gateway\" \"npm run dev:users\" \"npm run dev:workshops\" \"npm run dev:reservations\" \"npm run dev:payments\" \"npm run dev:frontend\"",
+    "dev:gateway": "cd api-gateway && npm run dev",
+    "dev:users": "cd services/users-service && npm run dev",
+    "dev:workshops": "cd services/workshops-service && npm run dev",
+    "dev:reservations": "cd services/reservations-service && npm run dev",
+    "dev:payments": "cd services/payments-service && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build": "npm run build:gateway && npm run build:services && npm run build:frontend",
+    "build:gateway": "cd api-gateway && npm run build",
+    "build:services": "cd services/users-service && npm run build && cd ../workshops-service && npm run build && cd ../reservations-service && npm run build && cd ../payments-service && npm run build",
+    "build:frontend": "cd frontend && npm run build",
+    "test": "npm run test:services",
+    "test:services": "cd services/users-service && npm test && cd ../workshops-service && npm test && cd ../reservations-service && npm test && cd ../payments-service && npm test",
+    "test:integration": "cd tests && npm test",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
+    "format": "prettier --write ."
+  },
+  "keywords": [
+    "microservices",
+    "nodejs",
+    "react",
+    "mysql",
+    "docker",
+    "workshops",
+    "cooking",
+    "academy"
+  ],
+  "author": "Mastercook Academy Team",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.0",
+    "eslint": "^8.45.0",
+    "prettier": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "workspaces": [
+    "api-gateway",
+    "services/*",
+    "frontend",
+    "shared"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "folders": [
+    {
+      "name": "Mastercook Academy",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "files.associations": {
+      "*.sql": "mysql"
+    },
+    "css.lint.unknownAtRules": "ignore",
+    "css.validate": false,
+    "sqltools.disableNodeDetectNotifications": true,
+    "problems.decorations.enabled": false
+  },
+  "extensions": {
+    "recommendations": [
+      "bradlc.vscode-tailwindcss",
+      "ms-vscode.vscode-json",
+      "esbenp.prettier-vscode",
+      "formulahendry.vscode-mysql",
+      "ms-vscode.vscode-node-azure-pack"
+    ]
+  }
+}

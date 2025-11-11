@@ -1,0 +1,27 @@
+{
+  "recommendations": [
+    // 📊 MySQL/SQL Tools
+    "mtxr.sqltools",
+    "mtxr.sqltools-driver-mysql",
+    
+    // ⚛️ React/Frontend
+    "bradlc.vscode-tailwindcss",
+    "ms-vscode.vscode-typescript-next",
+    "esbenp.prettier-vscode",
+    
+    // 🐳 Docker
+    "ms-azuretools.vscode-docker",
+    
+    // 🛠️ Desarrollo general
+    "ms-vscode.vscode-json",
+    "redhat.vscode-yaml",
+    "formulahendry.auto-rename-tag",
+    "christian-kohler.path-intellisense"
+  ],
+  "unwantedRecommendations": [
+    // ❌ Desactivar extensiones problemáticas para MySQL
+    "oracle.sql-developer",
+    "ms-mssql.mssql",
+    "Oracle.oracledevtools"
+  ]
+}

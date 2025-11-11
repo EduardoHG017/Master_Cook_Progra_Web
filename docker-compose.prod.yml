@@ -1,0 +1,228 @@
+version: '3.8'
+
+services:
+  # Base de datos MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: mastercook-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: mastercook_admin_2024
+      MYSQL_DATABASE: mastercook_users
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/setup.sql:/docker-entrypoint-initdb.d/setup.sql:ro
+    networks:
+      - mastercook-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pmastercook_admin_2024"]
+      timeout: 20s
+      retries: 10
+      interval: 10s
+
+  # Servicio de Usuarios
+  users-service:
+    build:
+      context: ./services/users-service
+      dockerfile: Dockerfile
+    container_name: mastercook-users-service
+    restart: unless-stopped
+    expose:
+      - "3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: mastercook_users
+      DB_USER: root
+      DB_PASSWORD: mastercook_admin_2024
+      JWT_SECRET: mastercook_jwt_secret_key_2024_production
+      JWT_REFRESH_SECRET: mastercook_jwt_refresh_secret_key_2024_production
+      JWT_EXPIRATION: 24h
+      JWT_REFRESH_EXPIRATION: 7d
+      EMAIL_HOST: smtp.gmail.com
+      EMAIL_PORT: 587
+      EMAIL_USER: noreply@mastercook-academy.com
+      EMAIL_PASSWORD: email_password_here
+      EMAIL_FROM: "Mastercook Academy <noreply@mastercook-academy.com>"
+      BCRYPT_ROUNDS: 12
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - mastercook-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Servicio de Talleres
+  workshops-service:
+    build:
+      context: ./services/workshops-service
+      dockerfile: Dockerfile
+    container_name: mastercook-workshops-service
+    restart: unless-stopped
+    expose:
+      - "3002"
+    environment:
+      NODE_ENV: production
+      PORT: 3002
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: mastercook_workshops
+      DB_USER: root
+      DB_PASSWORD: mastercook_admin_2024
+      USERS_SERVICE_URL: http://users-service:3001
+    depends_on:
+      mysql:
+        condition: service_healthy
+      users-service:
+        condition: service_healthy
+    networks:
+      - mastercook-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Servicio de Reservas
+  reservations-service:
+    build:
+      context: ./services/reservations-service
+      dockerfile: Dockerfile
+    container_name: mastercook-reservations-service
+    restart: unless-stopped
+    expose:
+      - "3003"
+    environment:
+      NODE_ENV: production
+      PORT: 3003
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: mastercook_reservations
+      DB_USER: root
+      DB_PASSWORD: mastercook_admin_2024
+      USERS_SERVICE_URL: http://users-service:3001
+      WORKSHOPS_SERVICE_URL: http://workshops-service:3002
+    depends_on:
+      mysql:
+        condition: service_healthy
+      users-service:
+        condition: service_healthy
+      workshops-service:
+        condition: service_healthy
+    networks:
+      - mastercook-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Servicio de Pagos
+  payments-service:
+    build:
+      context: ./services/payments-service
+      dockerfile: Dockerfile
+    container_name: mastercook-payments-service
+    restart: unless-stopped
+    expose:
+      - "3004"
+    environment:
+      NODE_ENV: production
+      PORT: 3004
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: mastercook_payments
+      DB_USER: root
+      DB_PASSWORD: mastercook_admin_2024
+      RESERVATIONS_SERVICE_URL: http://reservations-service:3003
+      STRIPE_SECRET_KEY: sk_test_stripe_key_here
+      PAYPAL_CLIENT_ID: paypal_client_id_here
+      PAYPAL_CLIENT_SECRET: paypal_client_secret_here
+    depends_on:
+      mysql:
+        condition: service_healthy
+      reservations-service:
+        condition: service_healthy
+    networks:
+      - mastercook-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: mastercook-api-gateway
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      JWT_SECRET: mastercook_jwt_secret_key_2024_production
+      JWT_REFRESH_SECRET: mastercook_jwt_refresh_secret_key_2024_production
+      USERS_SERVICE_URL: http://users-service:3001
+      WORKSHOPS_SERVICE_URL: http://workshops-service:3002
+      RESERVATIONS_SERVICE_URL: http://reservations-service:3003
+      PAYMENTS_SERVICE_URL: http://payments-service:3004
+      RATE_LIMIT_WINDOW_MS: 900000
+      RATE_LIMIT_MAX: 100
+      CORS_ORIGIN: http://localhost:5173,http://localhost:80
+    depends_on:
+      users-service:
+        condition: service_healthy
+      workshops-service:
+        condition: service_healthy
+      reservations-service:
+        condition: service_healthy
+      payments-service:
+        condition: service_healthy
+    networks:
+      - mastercook-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Frontend React
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: mastercook-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    environment:
+      VITE_API_URL: http://localhost:3000/api/v1
+      VITE_APP_NAME: "Mastercook Academy"
+      VITE_APP_DESCRIPTION: "Plataforma de talleres de cocina"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    networks:
+      - mastercook-network
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  mastercook-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

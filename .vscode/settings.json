@@ -1,0 +1,43 @@
+{
+  // 🔧 Configuración MySQL - Desactivar dbtools y forzar dialecto MySQL
+  "files.associations": {
+    "*.sql": "mysql"
+  },
+  "dbtools.enabled": false,
+  
+  // 🧠 SQLTools configuración para MySQL 8.0
+  "sqltools.connections": [
+    {
+      "name": "Local MySQL",
+      "driver": "MySQL",
+      "server": "localhost", 
+      "port": 3306,
+      "database": "mastercook_users",
+      "username": "root",
+      "password": ""
+    }
+  ],
+  "sqltools.useNodeRuntime": true,
+  
+  // ✨ Configuración CSS/Tailwind - Ignorar reglas desconocidas
+  "css.lint.unknownAtRules": "ignore",
+  "scss.lint.unknownAtRules": "ignore", 
+  "less.lint.unknownAtRules": "ignore",
+  "css.validate": false,
+  "tailwindCSS.emmetCompletions": true,
+  "tailwindCSS.includeLanguages": {
+    "javascript": "javascript",
+    "html": "HTML"
+  },
+  
+  // 🎯 PowerShell - Desactivar advertencias de verbos no aprobados
+  "powershell.scriptAnalysis.settingsPath": ".vscode/PSScriptAnalyzerSettings.psd1",
+  
+  // 🛠️ Configuración general del editor
+  "emmet.includeLanguages": {
+    "javascript": "javascriptreact"
+  },
+  "editor.quickSuggestions": {
+    "strings": true
+  }
+}
